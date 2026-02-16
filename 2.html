@@ -1,0 +1,362 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VirusTotal IP Checker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+            input:focus {
+                outline: none;
+                border-color: #667eea;
+                box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+            button:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+            }
+
+            button:active {
+                transform: translateY(0);
+            }
+
+            button:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            background: #f8f9fa;
+            display: none;
+        }
+
+            .result.show {
+                display: block;
+                animation: slideIn 0.3s ease-out;
+            }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .stat-item.malicious {
+            border-left-color: #e74c3c;
+        }
+
+            .stat-item.malicious .stat-value {
+                color: #e74c3c;
+            }
+
+        .stat-item.suspicious {
+            border-left-color: #f39c12;
+        }
+
+            .stat-item.suspicious .stat-value {
+                color: #f39c12;
+            }
+
+        .stat-item.harmless {
+            border-left-color: #27ae60;
+        }
+
+            .stat-item.harmless .stat-value {
+                color: #27ae60;
+            }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+            border-left: 4px solid #e74c3c;
+        }
+
+            .error.show {
+                display: block;
+            }
+
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .info {
+            background: #e3f2fd;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #1976d2;
+            border-left: 4px solid #2196f3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛡️ VirusTotal IP Checker</h1>
+        <p class="subtitle">Перевірка IP-адрес на загрози</p>
+
+        <div class="info">
+            💡 Введіть ваш API ключ VirusTotal та IP-адресу для перевірки
+        </div>
+
+        <div class="input-group">
+            <label for="apiKey">API Ключ VirusTotal:</label>
+            <input type="text"
+                   id="apiKey"
+                   placeholder="Введіть ваш API ключ"
+                   value="b81e188cb9df3ed95d5efbf334d75e96d3bcdd58f896aa7a5992fd80ba2c1fcf">
+        </div>
+
+        <div class="input-group">
+            <label for="ipAddress">IP Адреса:</label>
+            <input type="text"
+                   id="ipAddress"
+                   placeholder="Наприклад: 192.168.1.1"
+                   value="192.168.1.1">
+        </div>
+
+        <button onclick="checkIP()" id="checkBtn">
+            Перевірити IP
+        </button>
+
+        <div class="error" id="error"></div>
+
+        <div class="result" id="result">
+            <h3 style="margin-bottom: 15px; color: #333;">Результати аналізу:</h3>
+            <div class="stat-grid" id="stats"></div>
+        </div>
+    </div>
+
+    <script>
+        async function checkIP() {
+            const apiKey = document.getElementById('apiKey').value.trim();
+            const ip = document.getElementById('ipAddress').value.trim();
+            const errorDiv = document.getElementById('error');
+            const resultDiv = document.getElementById('result');
+            const checkBtn = document.getElementById('checkBtn');
+
+            // Очистити попередні результати
+            errorDiv.classList.remove('show');
+            resultDiv.classList.remove('show');
+
+            // Валідація
+            if (!apiKey) {
+                showError('Будь ласка, введіть API ключ');
+                return;
+            }
+
+            if (!ip) {
+                showError('Будь ласка, введіть IP адресу');
+                return;
+            }
+
+            // Проста валідація IP
+            const ipPattern = /^(\d{1,3}\.){3}\d{1,3}$/;
+            if (!ipPattern.test(ip)) {
+                showError('Невірний формат IP адреси');
+                return;
+            }
+
+            // Показати завантаження
+            checkBtn.disabled = true;
+            checkBtn.innerHTML = 'Перевірка<span class="loader"></span>';
+
+            try {
+                const targetUrl = `https://www.virustotal.com/api/v3/ip_addresses/${ip}`;
+                const proxyUrl = `https://cors-anywhere.herokuapp.com/${targetUrl}`;
+
+                const response = await fetch(proxyUrl, {
+                    headers: {
+                        'x-apikey': apiKey
+                    }
+                });
+
+                if (response.status === 200) {
+                    const data = await response.json();
+                    const stats = data.data.attributes.last_analysis_stats;
+                    displayResults(stats, ip);
+                } else if (response.status === 401) {
+                    showError('Невірний API ключ');
+                } else if (response.status === 404) {
+                    showError('IP адресу не знайдено в базі VirusTotal');
+                } else {
+                    const text = await response.text();
+                    showError(`Помилка: ${response.status} | ${text}`);
+                }
+            } catch (error) {
+                showError('Помилка з\'єднання: ' + error.message);
+            }
+
+            function displayResults(stats, ip) {
+                const statsDiv = document.getElementById('stats');
+                const resultDiv = document.getElementById('result');
+
+                statsDiv.innerHTML = `
+                <div class="stat-item malicious">
+                    <div class="stat-label">Шкідливі</div>
+                    <div class="stat-value">${stats.malicious || 0}</div>
+                </div>
+                <div class="stat-item suspicious">
+                    <div class="stat-label">Підозрілі</div>
+                    <div class="stat-value">${stats.suspicious || 0}</div>
+                </div>
+                <div class="stat-item harmless">
+                    <div class="stat-label">Безпечні</div>
+                    <div class="stat-value">${stats.harmless || 0}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Не виявлено</div>
+                    <div class="stat-value">${stats.undetected || 0}</div>
+                </div>
+            `;
+            }
+            resultDiv.classList.add('show');
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = '⚠️ ' + message;
+            errorDiv.classList.add('show');
+        }
+
+        // Дозволити перевірку по Enter
+        document.getElementById('ipAddress').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkIP();
+            }
+        });
+    </script>
+</body>
+</html>
